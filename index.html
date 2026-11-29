@@ -192,10 +192,10 @@ footer{font-size:14px;color:var(--mut)}
         <p style="font-size:15px;color:#fff;font-weight:600;margin:0" data-t="prep"></p>
       </div>
       <div class="figs">
-        <div><b>12</b><span data-t="f1"></span></div>
-        <div><b>176 h</b><span data-t="f2"></span></div>
+        <div><b data-t="f1b"></b><span data-t="f1"></span></div>
+        <div><b data-t="f2b"></b><span data-t="f2"></span></div>
         <div><b data-t="f3b"></b><span data-t="f3"></span></div>
-        <div><b>25–35</b><span data-t="f4"></span></div>
+        <div><b data-t="f4b"></b><span data-t="f4"></span></div>
       </div>
     </div>
   </div>
@@ -766,6 +766,8 @@ function spons() {
   $("#docs").innerHTML = t.docs.map(x => `<li>${x}</li>`).join("");
   $("#crit").innerHTML = t.crit.map(x => `<li>${x}</li>`).join("");
 }
+
+for (const [k, v] of Object.entries({"es": {"kicker": "Programa ejecutivo · Tributación internacional e inversión en Venezuela · Primera cohorte: septiembre de 2027", "lead": "Ocho meses para dominar la tributación de la inversión que vuelve a Venezuela: estructurarla, cumplir, defenderla ante el SENIAT e incidir en las reglas, con la energía como eje. Para directores de impuestos, CFO, asesores y funcionarios que ya toman estas decisiones.", "f1b": "8 meses", "f1": "semipresencial, sin dejar el trabajo", "f2b": "176 h", "f2": "en vivo, con profesionales en ejercicio y casos reales", "f3b": "12", "f3": "módulos aplicados, incluido el proyecto final", "f4b": "25–35", "f4": "ejecutivos por cohorte"}, "en": {"kicker": "Executive program · International tax and investment in Venezuela · First cohort: September 2027", "lead": "Eight months to master the taxation of the investment returning to Venezuela: structure it, comply, defend it before SENIAT and shape the rules, with energy at the core. For tax directors, CFOs, advisors and officials who already make these decisions.", "f1b": "8 months", "f1": "blended, without leaving work", "f2b": "176 h", "f2": "live with practitioners and real cases", "f3b": "12", "f3": "applied modules, including the capstone", "f4b": "25–35", "f4": "executives per cohort"}, "pt": {"kicker": "Programa executivo · Tributação internacional e investimento na Venezuela · Primeira turma: setembro de 2027", "lead": "Oito meses para dominar a tributação do investimento que volta à Venezuela: estruturá-lo, cumprir, defendê-lo perante o SENIAT e influenciar as regras, com a energia no centro. Para diretores tributários, CFOs, assessores e funcionários que já tomam essas decisões.", "f1b": "8 meses", "f1": "híbrido, sem deixar o trabalho", "f2b": "176 h", "f2": "ao vivo com profissionais e casos reais", "f3b": "12", "f3": "módulos aplicados, incluindo o projeto final", "f4b": "25–35", "f4": "executivos por turma"}})) Object.assign(T[k], v);
 
 const FDEF = {e:30, r1:25, r2:75, r3:75, r4:80};
 const F = Object.assign({}, FDEF);
