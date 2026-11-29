@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Programa VITAX</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a program proposal a faculty board and sponsors will read and explore
+   IDEA a university prospectus with a live curricular map (malla curricular)
+   PICTURE the map: three stages and the capstone; pick a module or a competency and the map answers
+   COLOUR oxford blue band and stage fields, white panels, magenta for the selected thing
+   TYPE Red Hat Display 700 + Red Hat Text
+   LAYOUT laptop: title band with figures, then map (wide) beside detail panel; phone: title, map, panel stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#070f26);--ink:light-dark(#0b1f4b,#e8ecf7);--mut:light-dark(#4a5778,#a3adc9);--band:#0b1f4b;--bandink:#ffffff;--panel:light-dark(#f3f5fb,#0f1c3d);--line:light-dark(#d5dbea,#243258);--acc:#e0115f;--acc2:light-dark(#fde7ef,#3a0f24);--blue:light-dark(#1d3d8f,#7f9cf0);--tint:light-dark(#e6ebf7,#13224a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.6vw,50px);font-weight:800}
+h2{font-size:clamp(24px,2.8vw,32px);font-weight:700;margin-bottom:12px}
+h3{font-size:18px;font-weight:700}
+p{margin:0 0 12px;max-width:70ch}
+a{color:var(--blue)}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--band);color:var(--bandink)}
+.top p{color:#d3dbf2;font-size:17px}
+.top .lead{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:32px;align-items:end}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:#2a3d70;border-radius:10px;overflow:hidden}
+.figs div{background:#10285e;padding:14px 16px}
+.figs b{display:block;font:700 clamp(26px,3vw,34px)/1.05 "Red Hat Display",sans-serif;white-space:nowrap}
+.figs span{font-size:14px;color:#c2cdee}
+.kicker{font-size:15px;color:#ffb3cf;margin-bottom:10px}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg);z-index:5}
+nav.scroll a{flex:none;text-decoration:none;color:var(--ink);font-size:15px;padding:8px 12px;border-radius:8px}
+nav.scroll a:hover,nav.scroll a:focus-visible{background:var(--tint);outline:none}
+@media(min-width:900px){nav.scroll{position:sticky;top:0}}
+.mapgrid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px;align-items:start}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.chip{font:500 14px "Red Hat Text",sans-serif;min-height:40px;padding:6px 12px;border-radius:20px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.chip:focus-visible,.mod:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.stages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.stage{background:var(--tint);border-radius:12px;padding:14px 12px 12px}
+.stage h3{font-size:16px}
+.stage .lv{font-size:13px;color:var(--mut);margin:2px 0 10px}
+.mod{display:block;width:100%;text-align:left;font:500 15px/1.3 "Red Hat Text",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:8px;cursor:pointer;min-height:44px;transition:opacity .2s,border-color .2s}
+.mod small{display:block;font-size:13px;color:var(--mut);margin-top:3px}
+.mod .code{font-weight:700;margin-right:4px}
+.mod.dim{opacity:.35}
+.mod.on{border:2px solid var(--acc);background:var(--acc2)}
+.mod.hit{border-color:var(--acc)}
+.cap{margin-top:12px;background:var(--band);color:#fff;border-color:var(--band);padding:14px 16px}
+.cap small{color:#c2cdee}
+.cap.on{background:var(--acc);border-color:var(--acc)}
+.cap.on small{color:#fff}
+.down{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;text-align:center;color:var(--mut);font-size:18px;line-height:1;margin-top:6px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+@media(min-width:900px){.panel{position:sticky;top:76px}}
+.panel h3{font-size:22px;margin:4px 0 10px}
+.panel dl{margin:0}
+.panel dt{font-size:13px;color:var(--mut);margin-top:12px}
+.panel dd{margin:2px 0 0}
+.meter{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--line);margin:8px 0 4px}
+.meter i{display:block;background:var(--blue)}
+.meter i+i{background:color-mix(in srgb,var(--blue) 35%,transparent)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.tag{font-size:13px;padding:3px 8px;border-radius:12px;background:var(--tint)}
+.note{font-size:14px;color:var(--mut)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-weight:600;font-size:14px;color:var(--mut);border-bottom:2px solid var(--ink);padding:8px 10px;vertical-align:bottom}
+td{border-bottom:1px solid var(--line);padding:10px;vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.tot td{font-weight:700;border-bottom:2px solid var(--ink)}
+.matrix td,.matrix th{text-align:center;padding:6px}
+.matrix td:first-child,.matrix th:first-child{text-align:left}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--blue)}
+.matrix tr.sel td{background:var(--acc2)}
+.matrix tr.sel .dot{background:var(--acc)}
+.matrix tbody tr{cursor:pointer}
+.rows{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr) 4.5em;gap:12px;align-items:center;font-size:15px}
+.row .bar{display:flex;height:18px}
+.row .bar i{display:block;background:var(--blue);border-radius:3px 0 0 3px}
+.row .bar i+i{background:color-mix(in srgb,var(--blue) 30%,transparent);border-radius:0 3px 3px 0}
+.row b{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.legend{display:flex;gap:16px;font-size:14px;color:var(--mut);margin:8px 0 14px;flex-wrap:wrap}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px;background:var(--blue)}
+.legend span+span::before{background:color-mix(in srgb,var(--blue) 30%,transparent)}
+.road{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:8px}
+.ph{border:1px solid var(--line);border-radius:12px;padding:16px}
+.ph.now{border:2px solid var(--acc);background:var(--acc2)}
+.ph b{font:700 18px "Red Hat Display",sans-serif;display:block}
+.ph .d{font-size:14px;color:var(--mut);margin-bottom:8px;white-space:nowrap}
+.ph ul{margin:0;padding-left:18px;font-size:15px}
+.gates{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:10px;font-size:14px}
+.gates div:first-child{grid-column:1/3;text-align:right}
+.gates span::before{content:"◆ ";color:var(--acc)}
+.wbar{display:flex;height:40px;border-radius:8px;overflow:hidden;margin:10px 0;font:600 14px "Red Hat Text",sans-serif;color:#fff}
+.wbar div{display:flex;align-items:center;padding:0 10px;white-space:nowrap;overflow:hidden}
+.alt{background:var(--panel)}
+ul.plain{padding-left:20px;margin:0 0 12px}
+ul.plain li{margin-bottom:6px}
+footer{font-size:14px;color:var(--mut)}
+@media(max-width:900px){.top .lead,.mapgrid,.two{grid-template-columns:minmax(0,1fr)}.road{grid-template-columns:repeat(2,minmax(0,1fr))}.gates{grid-template-columns:minmax(0,1fr)}.gates div:first-child{grid-column:auto;text-align:left}}
+@media(max-width:600px){.stages,.down{grid-template-columns:minmax(0,1fr)}.down{display:none}.road{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr) 4em}.row .bar{grid-column:1/-1;order:3}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:block;border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;font-size:12.5px;color:var(--mut)}}
+@media(prefers-reduced-motion:reduce){.mod{transition:none}}
+.fwrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:8px}
+.frow{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3.5em;gap:12px;align-items:center}
+.frow .fb{display:flex;justify-content:center}
+.frow .fb i{display:block;height:44px;border-radius:6px;background:var(--band);transition:width .3s}
+.frow.last .fb i{background:var(--acc)}
+.frow b.n{font:700 22px "Red Hat Display",sans-serif;text-align:right;font-variant-numeric:tabular-nums}
+.frow .lab b{display:block;font-size:15px}
+.frow .lab span{display:block;font-size:13px;color:var(--mut);line-height:1.35}
+.frate{text-align:center;font-size:13px;color:var(--mut);padding:2px 0 4px}
+.ctl{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.ctl label{display:flex;justify-content:space-between;gap:8px;font-size:15px;margin-top:12px}
+.ctl label output{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ctl input[type=range]{width:100%;min-height:36px;accent-color:var(--acc)}
+.ctl button{margin-top:14px;font:600 15px "Red Hat Text",sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+@media(max-width:900px){.fwrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.frow{grid-template-columns:minmax(0,1fr) 3em}.frow .fb{grid-column:1/-1;order:3}}
+@media(prefers-reduced-motion:reduce){.frow .fb i{transition:none}}
+.langs{display:flex;flex:none;gap:2px;margin-right:8px;padding:3px;border-radius:10px;background:var(--tint)}
+.lg{font:600 14px "Red Hat Text",sans-serif;min-width:44px;min-height:38px;border:0;border-radius:8px;background:transparent;color:var(--ink);cursor:pointer}
+.lg[aria-pressed=true]{background:var(--acc);color:#fff}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band top">
+  <div class="wrap">
+    <p class="kicker" data-t="kicker"></p>
+    <div class="lead">
+      <div>
+        <h1 data-t="h1"></h1>
+        <p style="margin-top:14px" data-t="lead"></p>
+        <p style="font-size:15px;color:#fff;font-weight:600;margin:0" data-t="prep"></p>
+      </div>
+      <div class="figs">
+        <div><b>12</b><span data-t="f1"></span></div>
+        <div><b>176 h</b><span data-t="f2"></span></div>
+        <div><b data-t="f3b"></b><span data-t="f3"></span></div>
+        <div><b>25–35</b><span data-t="f4"></span></div>
+      </div>
+    </div>
+  </div>
+</header>
+<nav class="scroll" aria-label="Sections">
+  <div class="langs" role="group" aria-label="Language"><button class="lg" data-lang="es">ES</button><button class="lg" data-lang="en">EN</button><button class="lg" data-lang="pt">PT</button></div>
+  <a href="#map" data-t="n1"></a><a href="#why" data-t="n2"></a><a href="#benchmark" data-t="n3"></a><a href="#competencies" data-t="n4"></a><a href="#workload" data-t="n5"></a><a href="#pedagogy" data-t="n6"></a><a href="#admin" data-t="n7"></a><a href="#admissions" data-t="n10"></a><a href="#roadmap" data-t="n8"></a><a href="#sources" data-t="n9"></a>
+</nav>
+
+<section class="band" id="map">
+  <div class="wrap">
+    <h2 data-t="mapH"></h2>
+    <p class="note" data-t="mapP"></p>
+    <div class="filters" id="filters" role="group"></div>
+    <div class="mapgrid">
+      <div>
+        <div class="stages" id="stages"></div>
+        <div class="down" aria-hidden="true"><span>↓</span><span>↓</span><span>↓</span></div>
+        <button class="mod cap" id="mod-CAP" data-id="CAP"></button>
+      </div>
+      <aside class="panel" id="panel" aria-live="polite"></aside>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="why">
+  <div class="wrap two">
+    <div><h2 data-t="whyH"></h2><p data-t="whyP"></p></div>
+    <div><h3 style="margin-bottom:8px" data-t="diagH"></h3><ul class="plain" id="diag"></ul></div>
+  </div>
+</section>
+
+<section class="band" id="benchmark">
+  <div class="wrap">
+    <h2 data-t="benchH"></h2>
+    <p data-t="benchP"></p>
+    <div class="scroll"><table class="stack" id="bench"></table></div>
+  </div>
+</section>
+
+<section class="band alt" id="competencies">
+  <div class="wrap">
+    <h2 data-t="compH"></h2>
+    <p data-t="compP"></p>
+    <div class="scroll"><table class="matrix" id="matrix"></table></div>
+    <h3 style="margin:24px 0 8px" data-t="genH"></h3>
+    <div class="tags" id="generic"></div>
+    <p class="note" style="margin-top:12px" data-t="genP"></p>
+  </div>
+</section>
+
+<section class="band" id="workload">
+  <div class="wrap">
+    <h2 data-t="workH"></h2>
+    <p data-t="workP"></p>
+    <div class="legend"><span data-t="lgC"></span><span data-t="lgI"></span></div>
+    <div class="rows" id="rows"></div>
+  </div>
+</section>
+
+<section class="band alt" id="pedagogy">
+  <div class="wrap two">
+    <div><h2 data-t="pedH"></h2><ul class="plain" id="ped"></ul></div>
+    <div>
+      <h3 data-t="wH"></h3>
+      <div class="wbar" role="img">
+        <div style="width:60%;background:var(--band)" data-t="w1"></div>
+        <div style="width:30%;background:var(--acc)" data-t="w2"></div>
+        <div style="width:10%;background:#5b6b95">10%</div>
+      </div>
+      <p class="note" data-t="wP"></p>
+      <p data-t="passP"></p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="admin">
+  <div class="wrap">
+    <h2 data-t="admH"></h2>
+    <div class="scroll"><table class="stack" id="admt"></table></div>
+    <p class="note" style="margin-top:12px" data-t="preP"></p>
+  </div>
+</section>
+
+<section class="band alt" id="admissions">
+  <div class="wrap">
+    <h2 id="funH"></h2>
+    <p data-t="funP"></p>
+    <div class="fwrap">
+      <div id="funnel" aria-live="polite"></div>
+      <div class="ctl">
+        <label for="f-e"><span data-t="fcE"></span><output id="o-e"></output></label><input type="range" id="f-e" min="25" max="35" step="1">
+        <label for="f-r1"><span data-t="fc1"></span><output id="o-r1"></output></label><input type="range" id="f-r1" min="5" max="60" step="1">
+        <label for="f-r2"><span data-t="fc2"></span><output id="o-r2"></output></label><input type="range" id="f-r2" min="30" max="100" step="1">
+        <label for="f-r3"><span data-t="fc3"></span><output id="o-r3"></output></label><input type="range" id="f-r3" min="30" max="100" step="1">
+        <label for="f-r4"><span data-t="fc4"></span><output id="o-r4"></output></label><input type="range" id="f-r4" min="30" max="100" step="1">
+        <button type="button" id="f-reset" data-t="fReset"></button>
+        <p class="note" style="margin:12px 0 0" data-t="fNote"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="roadmap">
+  <div class="wrap">
+    <h2 data-t="roadH"></h2>
+    <p data-t="roadP"></p>
+    <div class="road" id="road"></div>
+    <div class="gates"><div><span data-t="g1"></span></div><div><span data-t="g2"></span></div></div>
+    <h3 style="margin:32px 0 6px" data-t="evH"></h3>
+    <p data-t="evP"></p>
+    <div class="scroll"><table class="stack" id="evt"></table></div>
+  </div>
+</section>
+
+<footer class="band" id="sources">
+  <div class="wrap">
+    <h3 style="margin-bottom:8px" data-t="credH"></h3>
+    <p data-t="credP"></p>
+    <p data-t="credR" style="margin-bottom:28px"></p>
+    <h3 style="margin-bottom:8px" data-t="srcH"></h3>
+    <ul class="plain">
+      <li>Universidad de Carabobo, Dirección General de Docencia y Desarrollo Curricular, <i>Lineamientos que orientan el trabajo curricular en la Universidad de Carabobo</i></li>
+      <li><a href="https://itmp.global">ITMP, International Tax Management Program</a></li>
+      <li><a href="https://www.hks.harvard.edu/educational-programs/executive-education/comparative-tax-policy-and-administration">Harvard Kennedy School, Comparative Tax Policy and Administration</a></li>
+      <li><a href="https://admissions.law.miami.edu/academics/llm/tax-cross-border/">University of Miami School of Law, LLM in Taxation of Cross-Border Investment</a></li>
+      <li><a href="https://www.pwc.com/ve/es/assets/documentos/stl/NAL-GO-New-Organic-Law-on-Hydrocarbons.pdf">PwC Venezuela, New Organic Law on Hydrocarbons</a></li>
+      <li><a href="https://kpmg.com/us/en/taxnewsflash/news/2026/02/venezuela-amended-hydrocarbons-law-tax-framework.html">KPMG, Venezuela amended hydrocarbons law tax framework</a></li>
+      <li><a href="https://www.clearygottlieb.com/-/media/files/alert-memos-2026/venezuelas-oil-reform-new-opportunities-unanswered-questions-investor-considerations.pdf">Cleary Gottlieb, Venezuela's oil reform: investor considerations</a></li>
+    </ul>
+    <p data-t="srcP"></p>
+  </div>
+</footer>
+
+<script>
+{
+const T = {
+en: {
+ title:"VITAX Program",
+ kicker:"Curriculum design proposal · Universidad de Carabobo guidelines · 25 November 2026",
+ prep:"Prepared by <a href=\"https://www.linkedin.com/in/dannypenasegovia/\" style=\"color:inherit\">Danilo Edgardo Peña Segovia</a>, International Coordinator",
+ credH:"Credits",
+ credP:"<b><a href=\"https://www.linkedin.com/in/dannypenasegovia/\">Danilo Edgardo Peña Segovia</a></b>, International Coordinator, prepared this proposal. Lawyer and accountant; LLM in Taxation of Cross-Border Investment, University of Miami School of Law; member of the CIDTCT; former undergraduate and postgraduate taxation professor at FaCES, Universidad de Carabobo; editorial writer on Latin America for IBFD's Tax News Service; senior tax and finance roles at Mercan Properties, 3M, Halliburton and Syngenta.",
+ credR:"<b>The role:</b> recruits international and diaspora faculty, manages partnerships with peer programs and professional associations, and keeps the curriculum aligned with international practice. Sits on the academic committee. <a href=\"https://www.linkedin.com/in/dannypenasegovia/\">LinkedIn profile</a>",
+ h1:"VITAX<span style=\"display:block;font-size:.5em;font-weight:600;margin-top:10px;letter-spacing:-.01em\">Venezuela International Tax Executive Program</span>",
+ lead:"A 12-credit, 8-month blended program that trains senior professionals to structure, comply with, defend and shape the taxation of cross-border investment in Venezuela, with energy at its core. Proposed host: UC Faculty of Economic and Social Sciences (FaCES), with CIDTCT academic coordination led by Professor Leonardo Villalba, PhD.",
+ f1:"credits", f2:"contact, + 400 h independent", f3b:"8 months", f3:"blended, first cohort Sep 2027", f4:"participants per cohort",
+ n1:"Curricular map", n2:"Why now", n3:"Benchmark", n4:"Competencies", n5:"Hours and credits", n6:"Pedagogy", n7:"Administration", n8:"Roadmap", n9:"Sources", n10:"Admissions",
+ funHead:(e,l)=>`To seat ${e} participants, VITAX needs about ${l} leads`,
+ funP:"Proposed planning targets, worked backward from the cohort size. Move the sliders to test other conversion rates; the funnel and the headline update.",
+ fcE:"Target cohort", fc1:"Leads who apply", fc2:"Applicants interviewed", fc3:"Interviewees admitted", fc4:"Admitted who enroll", fReset:"Reset",
+ fNote:"Rates are planning assumptions, not benchmarks. Replace them with real data after the first info sessions.",
+ fRate:["apply","are interviewed","are admitted","enroll"],
+ fStages:[["Leads","Info requests and info-session sign-ups","May–Jun 2027"],["Applications","CV, motivation letter, degree","15 May–15 Jul 2027"],["Interviewed","Meet requirements: degree, 5+ years' experience","1–25 Jul 2027"],["Admitted","Offer from the academic committee","By 31 Jul 2027"],["Enrolled","Paid or sponsored seat confirmed","By 20 Aug 2027 · Gate 2: 25 minimum"]],
+ mapH:"Competencies build left to right, then come together in the capstone",
+ mapP:"Pick a module to see its specification, or a competency to see where it is built. The map runs by competency level, as the UC guidelines recommend.",
+ all:"All modules", after:"after", integ:"Integration", capLbl:"Capstone",
+ whyH:"Venezuela's 2026 energy opening needs tax professionals no local program trains",
+ whyP:"The partial reform of the Organic Hydrocarbons Law, published in Extraordinary Official Gazette No. 6.978 on 29 January 2026, reopened the oil sector to private and foreign capital. It created an integrated hydrocarbons tax of up to 15% of gross monthly revenue, adjustable by project, and repealed five earlier levies. Investors still face open questions on how the regime will apply in practice. VITAX fills the gap between the new rules and practice.",
+ diagH:"Diagnosis, following the UC method",
+ diag:["<b>Practice.</b> Inbound investment meets worldwide income tax, inflation adjustment, transfer pricing rules, the tax on large financial transactions, municipal taxes, and Venezuela's treaty and investment-treaty network.","<b>Tax functions.</b> Teams must rebuild people, systems and their relationship with SENIAT after years of contraction and emigration.","<b>Labor market.</b> Multinationals and subsidiaries, law and accounting firms, public bodies (SENIAT, ministries, PDVSA and mixed companies) and the diaspora of Venezuelan tax professionals."],
+ benchH:"No benchmark covers Venezuelan law; VITAX takes the best part of each",
+ benchP:"ITMP is closest in format and price. VITAX keeps its management focus and adds Miami's investment depth and Harvard's policy lens.",
+ benchHead:["Program","Host","Format and length","Fee","What VITAX adopts"],
+ compH:"Eight specific competencies, each proven by evidence, most at level III",
+ compP:"Graduates lead the international tax agenda of a company, firm or public body. Select a row to highlight it on the map. Levels follow the UC scale: II understand and relate in context, III produce and take a critical position.",
+ compHead:["Competency","Level"], evid:"Evidence:",
+ genH:"Generic competencies, assessed in every module",
+ genP:"Each competency will be broken into elements with achievement indicators, levels, knowledge and evidence, and validated by employers, SENIAT officials and practitioners through functional analysis.",
+ workH:"M4 and M6 carry the most weight: energy investment is the program's main promise",
+ workP:"Proposed credit unit: 1 credit = 48 hours (16 contact + 32 independent). The UC guidelines count both kinds of hours but fix no ratio, so this needs Postgraduate Directorate approval.",
+ lgC:"Contact hours", lgI:"Independent hours", total:"Total",
+ totLine:(c,i)=>`${c} contact + ${i} independent = ${c+i} hours`,
+ hrsLine:(c,i,cr)=>`${c} contact + ${i} independent hours · ${cr} credit${cr==1?"":"s"}`,
+ pedH:"Participants learn by deciding, and are graded on what they can do",
+ ped:["<b>Case method</b> (Harvard): participants take the decision maker's role.","<b>Faculty trio per module</b> (ITMP): an academic, a practitioner and a current or former tax official.","<b>Local and foreign faculty together</b> (Miami): including diaspora experts teaching remotely.","<b>Simulations:</b> mock audits, a tax court hearing, a board meeting, a treaty negotiation.","<b>Peer learning</b> from participants' anonymized cases, and <b>flipped sessions</b>."],
+ wH:"Assessment weights (proposed)", w1:"Modules 60%", w2:"Capstone 30%",
+ wP:"Modules: products and simulations listed in each module. Capstone: board report, model and oral defense. 10%: self- and peer assessment and participation, since the guidelines name self-assessment the main way adults judge their learning.",
+ passP:"Pass rules (proposed): 80% attendance and at least 15 out of 20 in each module, to confirm with the Postgraduate Directorate.",
+ admH:"A self-funded executive offer, governed by a committee and taught mostly by practitioners",
+ admHead:["Factor","Proposal"],
+ preP:"Prerequisites follow the UC limit of two per unit: M2 before M3 and M4; M4 and M6 before the capstone.",
+ roadH:"First cohort starts September 2027, after two gates",
+ roadP:"Construction, administration, then evaluation and follow-up: the UC route for new programs.",
+ g1:"Gate 1: expert panel signs off competencies before syllabi are approved",
+ g2:"Gate 2: cohort opens with 25 paid or sponsored participants",
+ evH:"Evaluation every cohort",
+ evP:"The cycle from González (2007), adopted by the UC guidelines: collect and organize information, analyze it, then issue judgments and recommendations in a written improvement plan.",
+ evHead:["Indicator","When","Target (proposed)"],
+ srcH:"Sources",
+ srcP:"Figures marked proposed are design assumptions to confirm in the feasibility study. Host and partner roles are a proposal, not an agreement.",
+ dl:["Unit of competency","Guiding problem","Core content","Assessment evidence","Builds"]
+},
+pt: {
+ title:"Programa VITAX",
+ kicker:"Proposta de desenho curricular · Diretrizes da Universidad de Carabobo · 25 de novembro de 2026",
+ prep:"Elaborado por <a href=\"https://www.linkedin.com/in/dannypenasegovia/\" style=\"color:inherit\">Danilo Edgardo Peña Segovia</a>, Coordenador Internacional",
+ credH:"Créditos",
+ credP:"<b><a href=\"https://www.linkedin.com/in/dannypenasegovia/\">Danilo Edgardo Peña Segovia</a></b>, Coordenador Internacional, elaborou esta proposta. Advogado e contador; LLM em Taxation of Cross-Border Investment pela University of Miami School of Law; membro do CIDTCT; ex-professor de tributação na graduação e na pós-graduação da FaCES, Universidad de Carabobo; redator editorial sobre a América Latina do Tax News Service do IBFD; cargos seniores em tributação e finanças na Mercan Properties, 3M, Halliburton e Syngenta.",
+ credR:"<b>A função:</b> recruta professores internacionais e da diáspora, gerencia parcerias com programas similares e associações profissionais e mantém o currículo alinhado à prática internacional. Integra o comitê acadêmico. <a href=\"https://www.linkedin.com/in/dannypenasegovia/\">Perfil no LinkedIn</a>",
+ h1:"VITAX<span style=\"display:block;font-size:.5em;font-weight:600;margin-top:10px;letter-spacing:-.01em\">Programa Executivo em Tributação Internacional para a Venezuela</span>",
+ lead:"Um programa híbrido de 12 créditos e 8 meses que prepara profissionais seniores para estruturar, cumprir, defender e influenciar a tributação do investimento transfronteiriço na Venezuela, com a energia no centro. Instituição proposta: Faculdade de Ciências Econômicas e Sociais (FaCES) da UC, com coordenação acadêmica do CIDTCT, a cargo do Prof. Dr. Leonardo Villalba.",
+ f1:"créditos", f2:"de contato, + 400 h de estudo independente", f3b:"8 meses", f3:"híbrido, primeira turma em set. 2027", f4:"participantes por turma",
+ n1:"Mapa curricular", n2:"Por que agora", n3:"Referências", n4:"Competências", n5:"Horas e créditos", n6:"Pedagogia", n7:"Administração", n8:"Cronograma", n9:"Fontes", n10:"Admissões",
+ funHead:(e,l)=>`Para formar uma turma de ${e} participantes, o VITAX precisa de cerca de ${l} interessados`,
+ funP:"Metas de planejamento propostas, calculadas de trás para frente a partir do tamanho da turma. Mova os controles para testar outras taxas de conversão; o funil e o título se atualizam.",
+ fcE:"Turma desejada", fc1:"Interessados que se candidatam", fc2:"Candidatos entrevistados", fc3:"Entrevistados admitidos", fc4:"Admitidos que se matriculam", fReset:"Restaurar",
+ fNote:"As taxas são premissas de planejamento, não referências de mercado. Substitua-as por dados reais após as primeiras sessões informativas.",
+ fRate:["se candidatam","são entrevistados","são admitidos","se matriculam"],
+ fStages:[["Interessados","Pedidos de informação e inscrições em sessões informativas","mai.–jun. 2027"],["Candidaturas","Currículo, carta de motivação, diploma","15 de mai.–15 de jul. 2027"],["Entrevistados","Cumprem os requisitos: diploma, 5+ anos de experiência","1–25 de jul. 2027"],["Admitidos","Oferta do comitê acadêmico","Até 31 de jul. 2027"],["Matriculados","Vaga paga ou patrocinada confirmada","Até 20 de ago. 2027 · Marco 2: mínimo de 25"]],
+ mapH:"As competências se constroem da esquerda para a direita e se integram no projeto final",
+ mapP:"Toque em um módulo para ver sua especificação, ou em uma competência para ver onde ela é desenvolvida. O mapa segue o nível de competência, como recomendam as diretrizes da UC.",
+ all:"Todos os módulos", after:"após", integ:"Integração", capLbl:"Projeto final",
+ whyH:"A abertura energética de 2026 na Venezuela exige profissionais tributários que nenhum programa local forma",
+ whyP:"A reforma parcial da Lei Orgânica de Hidrocarbonetos, publicada na Gaceta Oficial Extraordinária nº 6.978 em 29 de janeiro de 2026, reabriu o setor petrolífero ao capital privado e estrangeiro. Criou um imposto integrado sobre hidrocarbonetos de até 15% da receita bruta mensal, ajustável por projeto, e revogou cinco tributos anteriores. Os investidores ainda têm dúvidas sobre como o regime será aplicado na prática. O VITAX preenche essa lacuna entre as novas regras e a prática.",
+ diagH:"Diagnóstico, segundo o método da UC",
+ diag:["<b>Prática.</b> O investimento estrangeiro encontra imposto de renda sobre a renda mundial, ajuste por inflação, regras de preços de transferência, o imposto sobre grandes transações financeiras, tributos municipais e a rede de tratados tributários e de investimento da Venezuela.","<b>Funções tributárias.</b> As equipes precisam reconstruir pessoas, sistemas e a relação com o SENIAT após anos de retração e emigração.","<b>Mercado de trabalho.</b> Multinacionais e subsidiárias, escritórios de advocacia e contabilidade, órgãos públicos (SENIAT, ministérios, PDVSA e empresas mistas) e a diáspora de profissionais tributários venezuelanos."],
+ benchH:"Nenhuma referência cobre o direito venezuelano; o VITAX aproveita o melhor de cada uma",
+ benchP:"O ITMP é o mais próximo em formato e preço. O VITAX mantém seu foco em gestão e acrescenta a profundidade em investimentos de Miami e a visão de política tributária de Harvard.",
+ benchHead:["Programa","Instituição","Formato e duração","Valor","O que o VITAX adota"],
+ compH:"Oito competências específicas, cada uma comprovada por evidências, a maioria no nível III",
+ compP:"Os egressos lideram a agenda tributária internacional de uma empresa, firma ou órgão público. Selecione uma linha para destacá-la no mapa. Os níveis seguem a escala da UC: II compreender e relacionar em contexto; III produzir e assumir uma posição crítica.",
+ compHead:["Competência","Nível"], evid:"Evidência:",
+ genH:"Competências genéricas, avaliadas em todos os módulos",
+ genP:"Cada competência será desdobrada em elementos com indicadores de desempenho, níveis, saberes e evidências, e validada por empregadores, funcionários do SENIAT e profissionais por meio de análise funcional.",
+ workH:"M4 e M6 têm o maior peso: o investimento em energia é a principal promessa do programa",
+ workP:"Unidade de crédito proposta: 1 crédito = 48 horas (16 de contato + 32 independentes). As diretrizes da UC contam os dois tipos de hora, mas não fixam uma proporção; isso requer aprovação da Diretoria de Pós-Graduação.",
+ lgC:"Horas de contato", lgI:"Horas independentes", total:"Total",
+ totLine:(c,i)=>`${c} de contato + ${i} independentes = ${c+i} horas`,
+ hrsLine:(c,i,cr)=>`${c} horas de contato + ${i} independentes · ${cr} crédito${cr==1?"":"s"}`,
+ pedH:"Os participantes aprendem decidindo e são avaliados pelo que sabem fazer",
+ ped:["<b>Método do caso</b> (Harvard): os participantes assumem o papel de quem decide.","<b>Trio docente por módulo</b> (ITMP): um acadêmico, um profissional de mercado e um funcionário fiscal atual ou anterior.","<b>Professores locais e estrangeiros juntos</b> (Miami): incluindo especialistas da diáspora lecionando a distância.","<b>Simulações:</b> fiscalizações simuladas, uma audiência em tribunal tributário, uma reunião de conselho, uma negociação de tratado.","<b>Aprendizagem entre pares</b> com casos anonimizados dos participantes, e <b>aulas invertidas</b>."],
+ wH:"Pesos da avaliação (propostos)", w1:"Módulos 60%", w2:"Projeto final 30%",
+ wP:"Módulos: produtos e simulações listados em cada módulo. Projeto final: relatório ao conselho, modelo e defesa oral. 10%: autoavaliação, avaliação entre pares e participação, pois as diretrizes apontam a autoavaliação como a principal forma de os adultos julgarem sua aprendizagem.",
+ passP:"Regras de aprovação (propostas): 80% de frequência e no mínimo 15 de 20 em cada módulo, a confirmar com a Diretoria de Pós-Graduação.",
+ admH:"Uma oferta executiva autofinanciada, governada por um comitê e ministrada principalmente por profissionais de mercado",
+ admHead:["Fator","Proposta"],
+ preP:"Os pré-requisitos respeitam o limite da UC de dois por unidade: M2 antes de M3 e M4; M4 e M6 antes do projeto final.",
+ roadH:"A primeira turma começa em setembro de 2027, após dois marcos de aprovação",
+ roadP:"Construção, administração e, depois, avaliação e acompanhamento: o caminho da UC para novos programas.",
+ g1:"Marco 1: o painel de especialistas aprova as competências antes da aprovação das ementas",
+ g2:"Marco 2: a turma abre com 25 participantes pagantes ou patrocinados",
+ evH:"Avaliação a cada turma",
+ evP:"O ciclo de González (2007), adotado pelas diretrizes da UC: coletar e organizar informações, analisá-las e emitir juízos e recomendações em um plano de melhoria escrito.",
+ evHead:["Indicador","Quando","Meta (proposta)"],
+ srcH:"Fontes",
+ srcP:"Os números marcados como propostos são premissas de desenho a confirmar no estudo de viabilidade. Os papéis da instituição e dos parceiros são uma proposta, não um acordo.",
+ dl:["Unidade de competência","Problema orientador","Conteúdo central","Evidência de avaliação","Desenvolve"]
+}
+};
+
+const COMPS = [
+ {id:"CE1", lv:"III", en:["Diagnoses the Venezuelan tax position of a cross-border transaction under domestic law and treaties","Product: written tax opinion"], pt:["Diagnostica a posição tributária venezuelana de uma operação transfronteiriça segundo a legislação interna e os tratados","Produto: parecer tributário escrito"]},
+ {id:"CE2", lv:"III", en:["Designs and documents transfer prices for related-party transactions","Product: TP study extract; performance: defense before a mock auditor"], pt:["Desenha e documenta preços de transferência para operações entre partes relacionadas","Produto: extrato de estudo de PT; desempenho: defesa perante um auditor simulado"]},
+ {id:"CE3", lv:"III", en:["Structures inbound and outbound investment and financing, comparing after-tax returns","Product: structuring memo with model"], pt:["Estrutura investimentos e financiamentos de entrada e de saída, comparando retornos após impostos","Produto: memorando de estruturação com modelo"]},
+ {id:"CE4", lv:"III", en:["Applies the fiscal regime of hydrocarbons and gas projects to an investment case","Product: project tax model under the 2026 law"], pt:["Aplica o regime fiscal de projetos de hidrocarbonetos e gás a um caso de investimento","Produto: modelo tributário do projeto segundo a lei de 2026"]},
+ {id:"CE5", lv:"II", en:["Manages indirect taxes and customs on cross-border flows of goods and services","Knowledge: case test"], pt:["Gerencia tributos indiretos e aduaneiros sobre fluxos transfronteiriços de bens e serviços","Conhecimento: prova com caso"]},
+ {id:"CE6", lv:"III", en:["Leads a tax function: people, compliance calendar, technology and risk control","Product: tax function plan; performance: presentation to a mock CFO"], pt:["Lidera uma função tributária: pessoas, calendário de obrigações, tecnologia e controle de riscos","Produto: plano da função tributária; desempenho: apresentação a um CFO simulado"]},
+ {id:"CE7", lv:"III", en:["Prevents and resolves tax disputes, domestic and international","Performance: audit and hearing simulation"], pt:["Previne e resolve litígios tributários, nacionais e internacionais","Desempenho: simulação de fiscalização e audiência"]},
+ {id:"CE8", lv:"III", en:["Evaluates tax policy options and proposes reforms suited to Venezuela's context and capacity","Product: policy memo"], pt:["Avalia opções de política tributária e propõe reformas adequadas ao contexto e à capacidade da Venezuela","Produto: memorando de política"]}
+];
+const GENERIC = {
+ en:["CG1 Apply knowledge","CG2 Solve problems","CG3 Learn to learn","CG4 Communicate (Spanish, technical English)","CG5 Use information technology","CG6 Work in teams","CG7 Act ethically"],
+ pt:["CG1 Aplicar conhecimentos","CG2 Resolver problemas","CG3 Aprender a aprender","CG4 Comunicar-se (espanhol, inglês técnico)","CG5 Usar tecnologias da informação","CG6 Trabalhar em equipe","CG7 Agir com ética"]
+};
+const STAGES = {
+ en:[["Stage 1 · Foundations","Competency level II"],["Stage 2 · Technical core","Competency levels II to III"],["Stage 3 · Leadership and policy","Competency level III"]],
+ pt:[["Etapa 1 · Fundamentos","Nível de competência II"],["Etapa 2 · Núcleo técnico","Níveis de competência II a III"],["Etapa 3 · Liderança e política","Nível de competência III"]]
+};
+// fields: name, short, unit, problem, content, evidence
+const MODS = [
+ {id:"M1", s:0, c:8, i:16, cr:0.5, comps:["CE1"],
+  en:["Venezuela's tax system in the global economy","Venezuelan tax system","Places a cross-border operation within Venezuelan tax law","What taxes does a foreign investor meet on day one?","Organic Tax Code, income tax on worldwide income, inflation adjustment, tax on large financial transactions, municipal and state taxes, SENIAT","Knowledge test; tax map of a sample operation"],
+  pt:["O sistema tributário venezuelano na economia global","Sistema tributário venezuelano","Situa uma operação transfronteiriça na legislação tributária venezuelana","Quais tributos um investidor estrangeiro encontra no primeiro dia?","Código Orgânico Tributário, imposto de renda sobre a renda mundial, ajuste por inflação, imposto sobre grandes transações financeiras, tributos municipais e estaduais, SENIAT","Prova de conhecimentos; mapa tributário de uma operação-modelo"]},
+ {id:"M2", s:0, c:16, i:32, cr:1, comps:["CE1"],
+  en:["International tax principles and treaties","Treaties and principles","Interprets treaties to allocate taxing rights","Who taxes this income, and how is double tax relieved?","Residence and source, OECD and UN models, Venezuela's treaty network, permanent establishment, BEPS and Pillar Two in context","Treaty opinion on a case"],
+  pt:["Princípios e tratados de tributação internacional","Tratados e princípios","Interpreta tratados para alocar competências tributárias","Quem tributa esta renda, e como se elimina a dupla tributação?","Residência e fonte, modelos da OCDE e da ONU, rede de tratados da Venezuela, estabelecimento permanente, BEPS e Pilar Dois em contexto","Parecer sobre tratado em um caso"]},
+ {id:"M3", s:1, c:16, i:32, cr:1, comps:["CE2"], pre:"M2",
+  en:["Transfer pricing","Transfer pricing","Prices and documents related-party transactions","Is this intercompany price defensible?","Venezuelan TP rules, OECD Guidelines, methods, comparables, intangibles, services, restructurings, APAs","TP study extract and mock audit defense"],
+  pt:["Preços de transferência","Preços de transferência","Precifica e documenta operações entre partes relacionadas","Este preço intragrupo é defensável?","Regras venezuelanas de PT, Diretrizes da OCDE, métodos, comparáveis, intangíveis, serviços, reestruturações, APAs","Extrato de estudo de PT e defesa em fiscalização simulada"]},
+ {id:"M4", s:1, c:24, i:48, cr:1.5, comps:["CE1","CE3"], pre:"M2",
+  en:["Taxation of cross-border investment and financing","Cross-border investment","Structures investment and financing flows","Which structure gives the best defensible after-tax return?","Inbound and outbound structures, holding jurisdictions, withholding taxes, thin capitalization, low-tax jurisdiction rules, hybrids, investment treaties, exits","Structuring memo with after-tax model"],
+  pt:["Tributação do investimento e do financiamento transfronteiriços","Investimento transfronteiriço","Estrutura fluxos de investimento e financiamento","Qual estrutura gera o melhor retorno defensável após impostos?","Estruturas de entrada e de saída, jurisdições de holdings, retenções na fonte, subcapitalização, regras de jurisdições de baixa tributação, híbridos, tratados de investimento, saídas","Memorando de estruturação com modelo após impostos"]},
+ {id:"M5", s:1, c:16, i:32, cr:1, comps:["CE5"],
+  en:["Indirect taxes and international trade","Indirect tax and trade","Manages VAT, customs and trade flows","How are imports, exports and cross-border services taxed?","VAT on imports and exported services, customs valuation, special regimes, free zones, municipal gross receipts tax","Case test"],
+  pt:["Tributos indiretos e comércio internacional","Tributos indiretos e comércio","Gerencia IVA, aduanas e fluxos comerciais","Como são tributadas importações, exportações e serviços transfronteiriços?","IVA na importação e na exportação de serviços, valoração aduaneira, regimes especiais, zonas francas, imposto municipal sobre receitas brutas","Prova com caso"]},
+ {id:"M6", s:1, c:24, i:48, cr:1.5, comps:["CE4"],
+  en:["Energy and extractive industries","Energy and extractives","Applies the hydrocarbons fiscal regime to a project","What is the government take on this field, and how can it be managed?","2026 Hydrocarbons Law reform, integrated hydrocarbons tax, royalties, gas law, mixed companies, contracts, fiscal stability, ring-fencing","Project tax model"],
+  pt:["Energia e indústrias extrativas","Energia e extrativas","Aplica o regime fiscal de hidrocarbonetos a um projeto","Qual é a participação governamental neste campo, e como gerenciá-la?","Reforma de 2026 da Lei de Hidrocarbonetos, imposto integrado sobre hidrocarbonetos, royalties, lei do gás, empresas mistas, contratos, estabilidade fiscal, ring-fencing","Modelo tributário do projeto"]},
+ {id:"M7", s:1, c:16, i:32, cr:1, comps:["CE3"],
+  en:["Private wealth and mobility","Private wealth and mobility","Advises individuals and families across borders","How does a returning or departing Venezuelan family plan its taxes?","Tax residence, the diaspora, wealth and inheritance taxes, trusts and foundations, exchange of information","Advisory letter to a family"],
+  pt:["Patrimônio privado e mobilidade","Patrimônio privado e mobilidade","Assessora pessoas e famílias entre países","Como uma família venezuelana que retorna ou que sai do país planeja seus tributos?","Residência fiscal, a diáspora, impostos sobre patrimônio e herança, trusts e fundações, troca de informações","Carta de assessoria a uma família"]},
+ {id:"M8", s:2, c:16, i:32, cr:1, comps:["CE6"],
+  en:["Leading the tax function","Leading tax functions","Designs and runs a tax department","How do I rebuild a tax team, systems and controls?","Tax department models, people and leadership, compliance calendar, e-invoicing and automation, tax risk and reporting","Tax function plan and CFO pitch"],
+  pt:["Liderança da função tributária","Liderança tributária","Desenha e dirige um departamento tributário","Como reconstruo uma equipe tributária, seus sistemas e controles?","Modelos de departamento tributário, pessoas e liderança, calendário de obrigações, faturamento eletrônico e automação, risco e reporte tributário","Plano da função tributária e apresentação ao CFO"]},
+ {id:"M9", s:2, c:16, i:32, cr:1, comps:["CE7"],
+  en:["Audits, controversy and the taxpayer relationship","Audits and controversy","Prevents and resolves disputes","How do I handle a SENIAT audit and, if needed, litigate?","Audit procedure, administrative and judicial appeals, mutual agreement procedure, arbitration, cooperative compliance, reputation","Audit and hearing simulation"],
+  pt:["Fiscalizações, contencioso e relação com o contribuinte","Fiscalizações e contencioso","Previne e resolve litígios","Como lido com uma fiscalização do SENIAT e, se necessário, litigo?","Procedimento de fiscalização, recursos administrativos e judiciais, procedimento amigável, arbitragem, conformidade cooperativa, reputação","Simulação de fiscalização e audiência"]},
+ {id:"M10", s:2, c:16, i:32, cr:1, comps:["CE8"],
+  en:["Comparative tax policy and reform","Tax policy and reform","Evaluates and proposes tax policy","What tax system should Venezuela build for its recovery?","Tax and development, globalization, intergovernmental fiscal relations, political economy of reform, Harvard-style cases","Policy memo and debate"],
+  pt:["Política tributária comparada e reforma","Política e reforma tributária","Avalia e propõe política tributária","Que sistema tributário a Venezuela deve construir para sua recuperação?","Tributação e desenvolvimento, globalização, relações fiscais intergovernamentais, economia política da reforma, casos no estilo de Harvard","Memorando de política e debate"]},
+ {id:"CAP", s:3, c:8, i:64, cr:1.5, comps:["CE3","CE4","CE8"], pre:"M4, M6",
+  en:["Capstone: integrated business case","Capstone · Integrated business case","Integrates all specific competencies","Advise the board of a foreign energy company entering Venezuela, and the government on its regime","Real-life simulation in teams, coached by a faculty panel","Board report, model and oral defense before a mixed jury"],
+  pt:["Projeto final: caso de negócio integrado","Projeto final · Caso de negócio integrado","Integra todas as competências específicas","Assessorar o conselho de uma empresa estrangeira de energia que entra na Venezuela, e o governo sobre seu regime","Simulação real em equipes, orientada por um painel docente","Relatório ao conselho, modelo e defesa oral perante uma banca mista"]}
+];
+const BENCH = [
+ {name:"International Tax Management Program (ITMP)", url:"https://itmp.global", host:"IBDT, TEI Latam, Universidad Torcuato Di Tella",
+  en:["120+ hours over 7 months; in-person opening and graduation weeks, virtual in between","USD 3,500–5,000 (estimate)","Blended calendar, tax-function management, 3+ instructors per module from academia, firms and tax authorities, final in-house business case"],
+  pt:["120+ horas em 7 meses; semanas de abertura e formatura presenciais, aulas virtuais entre elas","USD 3.500–5.000 (estimativa)","Calendário híbrido, gestão da função tributária, 3+ professores por módulo vindos da academia, de firmas e de autoridades fiscais, caso de negócio final in-house"]},
+ {name:"Comparative Tax Policy and Administration", url:"https://www.hks.harvard.edu/educational-programs/executive-education/comparative-tax-policy-and-administration", host:"Harvard Kennedy School",
+  en:["About 12 days on campus (16–27 August 2027)","USD 13,900 incl. housing, most meals","Case method, policy and political economy of reform, context and capacity over a single best practice"],
+  pt:["Cerca de 12 dias no campus (16–27 de agosto de 2027)","USD 13.900 incl. hospedagem e a maioria das refeições","Método do caso, política e economia política da reforma, contexto e capacidade acima de uma única melhor prática"]},
+ {name:"LLM in Taxation of Cross-Border Investment", url:"https://admissions.law.miami.edu/academics/llm/tax-cross-border/", host:"University of Miami School of Law",
+  en:["1 year full-time, or 2–3 years part-time on campus, remote or mixed","Not stated on the page","Investment structuring in and out of Latin America, high-net-worth individuals track, local and foreign faculty teaching together"],
+  pt:["1 ano em tempo integral, ou 2–3 anos em tempo parcial, presencial, remoto ou misto","Não informado na página","Estruturação de investimentos na e a partir da América Latina, trilha de pessoas físicas de alto patrimônio, professores locais e estrangeiros lecionando juntos"]}
+];
+const ADMIN = {
+ en:[["Institution and governance","Academic committee: a UC academic director, an International Coordinator (Danilo Edgardo Peña Segovia), a CIDTCT coordinator (Professor Leonardo Villalba, PhD), one industry and one public-sector member; reports to the FaCES Postgraduate Directorate"],["Faculty","About 30 instructors: UC and other Venezuelan academics, Big Four and law-firm partners, in-house tax directors, former SENIAT officials, diaspora experts"],["Participants","Degree in law, accounting, economics, administration or engineering; 5+ years of relevant experience; CV, motivation letter and interview"],["Cohort size","25 to 35, to keep case discussion workable"],["Calendar","Opening week in person (Valencia), 30 weeks of live virtual sessions (two 2-hour evening sessions a week, plus one Saturday workshop a month), closing week in person with the capstone defense"],["Language","Spanish; core readings in English"],["Platform","UC virtual campus or a dedicated LMS, recorded sessions, digital library access (IBFD, OECD)"],["Fee (proposed)","USD 2,500 to 3,500, below ITMP's estimated USD 3,500 to 5,000; travel not included"],["Scholarships","Places for public officials and UC faculty, funded by corporate sponsors and partner firms"],["Links with the environment","Partnerships with professional associations, firms and energy companies for cases, guest speakers and capstone sponsors"],["Certificate","UC executive certificate with 12 credits; modules also offered separately as short courses"]],
+ pt:[["Instituição e governança","Comitê acadêmico: um diretor acadêmico da UC, um Coordenador Internacional (Danilo Edgardo Peña Segovia), um coordenador do CIDTCT (Prof. Dr. Leonardo Villalba), um membro do setor privado e um do setor público; responde à Diretoria de Pós-Graduação da FaCES"],["Corpo docente","Cerca de 30 professores: acadêmicos da UC e de outras instituições venezuelanas, sócios de Big Four e de escritórios de advocacia, diretores tributários de empresas, ex-funcionários do SENIAT, especialistas da diáspora"],["Participantes","Graduação em direito, contabilidade, economia, administração ou engenharia; 5+ anos de experiência relevante; currículo, carta de motivação e entrevista"],["Tamanho da turma","25 a 35, para manter a discussão de casos viável"],["Calendário","Semana de abertura presencial (Valencia), 30 semanas de sessões virtuais ao vivo (duas sessões noturnas de 2 horas por semana, mais um workshop de sábado por mês), semana de encerramento presencial com a defesa do projeto final"],["Idioma","Espanhol; leituras centrais em inglês"],["Plataforma","Campus virtual da UC ou um LMS dedicado, sessões gravadas, acesso a bibliotecas digitais (IBFD, OCDE)"],["Valor (proposto)","USD 2.500 a 3.500, abaixo da estimativa de USD 3.500 a 5.000 do ITMP; viagens não incluídas"],["Bolsas","Vagas para funcionários públicos e docentes da UC, financiadas por patrocinadores corporativos e firmas parceiras"],["Vínculos com o entorno","Parcerias com associações profissionais, firmas e empresas de energia para casos, palestrantes convidados e patrocínio do projeto final"],["Certificado","Certificado executivo da UC com 12 créditos; módulos também oferecidos separadamente como cursos curtos"]]
+};
+const ROAD = {
+ en:[["1 Construction","Jan–Apr 2027",["Sensitize UC faculty","Validate competencies with an expert panel","Write the 11 syllabi"]],["2 Launch","May–Aug 2027",["Postgraduate approval","Recruit faculty","Admissions and sponsors"]],["3 Cohort 1","Sep 2027–Apr 2028",["Opening week in Valencia","30 weeks of modules","Capstone defense"]],["4 Evaluation","May–Aug 2028",["Collect and analyze","Redesign with results","Cohort 2 in Sep 2028"]]],
+ pt:[["1 Construção","jan.–abr. 2027",["Sensibilizar docentes da UC","Validar competências com um painel de especialistas","Redigir as 11 ementas"]],["2 Lançamento","mai.–ago. 2027",["Aprovação da Pós-Graduação","Recrutar docentes","Admissões e patrocinadores"]],["3 Turma 1","set. 2027–abr. 2028",["Semana de abertura em Valencia","30 semanas de módulos","Defesa do projeto final"]],["4 Avaliação","mai.–ago. 2028",["Coletar e analisar","Redesenhar com os resultados","Turma 2 em set. 2028"]]]
+};
+const EVAL = {
+ en:[["Participant satisfaction","End of each module","4.3 out of 5 or higher"],["Competency attainment","Each module and capstone","85% meet the required level"],["Completion rate","End of cohort","85% or higher"],["Graduate impact","6 and 12 months after","Half report a concrete use (new role, structure, audit won)"],["Employer view","12 months after","80% rate graduates positively"],["Content currency","Yearly, and after any major tax reform","All modules reviewed"]],
+ pt:[["Satisfação dos participantes","Ao fim de cada módulo","4,3 de 5 ou mais"],["Domínio das competências","Cada módulo e projeto final","85% atingem o nível exigido"],["Taxa de conclusão","Ao fim da turma","85% ou mais"],["Impacto nos egressos","6 e 12 meses depois","Metade relata um uso concreto (novo cargo, estrutura, fiscalização vencida)"],["Visão dos empregadores","12 meses depois","80% avaliam os egressos positivamente"],["Atualização do conteúdo","Anualmente e após qualquer grande reforma tributária","Todos os módulos revisados"]]
+};
+
+const $ = s => document.querySelector(s);
+const thead = a => `<thead><tr>${a.map(x => `<th>${x}</th>`).join("")}</tr></thead>`;
+let lang = "es", selMod = "M6", selComp = null;
+try { const v = localStorage.getItem("peti-lang"); if (v === "es" || v === "en" || v === "pt") lang = v; } catch (e) {}
+
+function num(x) { return x.toLocaleString({es:"es-VE", pt:"pt-BR", en:"en-US"}[lang]); }
+
+function build() {
+  const t = T[lang];
+  document.documentElement.lang = {es:"es", pt:"pt-BR", en:"en"}[lang];
+  document.title = t.title;
+  for (const el of document.querySelectorAll("[data-t]")) { const v = t[el.dataset.t]; if (typeof v === "string") el.innerHTML = v; }
+  for (const b of document.querySelectorAll(".lg")) b.setAttribute("aria-pressed", b.dataset.lang === lang ? "true" : "false");
+
+  $("#stages").innerHTML = STAGES[lang].map((st, k) => `<div class="stage"><h3>${st[0]}</h3><div class="lv">${st[1]}</div>${MODS.filter(m => m.s === k).map(m => `<button class="mod" id="mod-${m.id}" data-id="${m.id}"><span class="code">${m.id}</span>${m[lang][1]}${m.pre ? `<small>${t.after} ${m.pre}</small>` : ""}</button>`).join("")}</div>`).join("");
+  const cap = MODS.find(m => m.id === "CAP");
+  $("#mod-CAP").innerHTML = `${cap[lang][1]}<small>${cap[lang][3]}</small>`;
+  $("#filters").innerHTML = `<button class="chip" data-c="">${t.all}</button>` + COMPS.map(c => `<button class="chip" data-c="${c.id}" title="${c[lang][0]}">${c.id}</button>`).join("");
+
+  $("#diag").innerHTML = t.diag.map(x => `<li>${x}</li>`).join("");
+  $("#bench").innerHTML = thead(t.benchHead) + `<tbody>${BENCH.map(b => `<tr><td><a href="${b.url}">${b.name}</a></td><td>${b.host}</td><td>${b[lang][0]}</td><td>${b[lang][1]}</td><td>${b[lang][2]}</td></tr>`).join("")}</tbody>`;
+
+  $("#matrix").innerHTML = `<thead><tr><th>${t.compHead[0]}</th><th>${t.compHead[1]}</th>${MODS.map(m => `<th>${m.id === "CAP" ? (lang === "en" ? "Cap." : "PF") : m.id}</th>`).join("")}</tr></thead><tbody>${COMPS.map(c => `<tr data-c="${c.id}" tabindex="0"><td><b>${c.id}</b> ${c[lang][0]}<br><span class="note">${t.evid} ${c[lang][1]}</span></td><td>${c.lv}</td>${MODS.map(m => `<td>${m.comps.includes(c.id) ? `<span class="dot" aria-label="${m.id}"></span>` : ""}</td>`).join("")}</tr>`).join("")}</tbody>`;
+  $("#generic").innerHTML = GENERIC[lang].map(g => `<span class="tag">${g}</span>`).join("");
+
+  const maxH = Math.max(...MODS.map(m => m.c + m.i));
+  const tot = MODS.reduce((a, m) => ({c: a.c + m.c, i: a.i + m.i, cr: a.cr + m.cr}), {c:0, i:0, cr:0});
+  $("#rows").innerHTML = MODS.map(m => `<div class="row"><span>${m.id === "CAP" ? t.capLbl : m.id + " " + m[lang][1]}</span><div class="bar" title="${t.hrsLine(m.c, m.i, num(m.cr))}"><i style="width:${m.c / maxH * 100}%"></i><i style="width:${m.i / maxH * 100}%"></i></div><b>${num(m.cr)} cr</b></div>`).join("") + `<div class="row" style="border-top:2px solid var(--ink);padding-top:8px"><b style="text-align:left">${t.total}</b><span>${t.totLine(tot.c, tot.i)}</span><b>${num(tot.cr)} cr</b></div>`;
+
+  $("#ped").innerHTML = t.ped.map(x => `<li>${x}</li>`).join("");
+  $("#admt").innerHTML = `<thead><tr><th style="width:13em">${t.admHead[0]}</th><th>${t.admHead[1]}</th></tr></thead><tbody>${ADMIN[lang].map(r => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td></tr>`).join("")}</tbody>`;
+  $("#road").innerHTML = ROAD[lang].map((p, k) => `<div class="ph${k === 2 ? " now" : ""}"><b>${p[0]}</b><div class="d">${p[1]}</div><ul>${p[2].map(x => `<li>${x}</li>`).join("")}</ul></div>`).join("");
+  $("#evt").innerHTML = thead(t.evHead) + `<tbody>${EVAL[lang].map(r => `<tr>${r.map(x => `<td>${x}</td>`).join("")}</tr>`).join("")}</tbody>`;
+  funnel();
+  render();
+}
+
+T.es = {"title": "Programa VITAX", "kicker": "Propuesta de diseño curricular · Lineamientos de la Universidad de Carabobo · 25 de noviembre de 2026", "prep": "Elaborado por <a href=\"https://www.linkedin.com/in/dannypenasegovia/\" style=\"color:inherit\">Danilo Edgardo Peña Segovia</a>, Coordinador Internacional", "credH": "Créditos", "credP": "<b><a href=\"https://www.linkedin.com/in/dannypenasegovia/\">Danilo Edgardo Peña Segovia</a></b>, Coordinador Internacional, elaboró esta propuesta. Abogado y contador; LLM en Taxation of Cross-Border Investment, University of Miami School of Law; miembro del CIDTCT; ex profesor de tributación en pregrado y postgrado de la FaCES, Universidad de Carabobo; redactor editorial sobre América Latina del Tax News Service del IBFD; cargos sénior en tributación y finanzas en Mercan Properties, 3M, Halliburton y Syngenta.", "credR": "<b>La función:</b> recluta docentes internacionales y de la diáspora, gestiona alianzas con programas afines y asociaciones profesionales, y mantiene el currículo alineado con la práctica internacional. Forma parte del comité académico. <a href=\"https://www.linkedin.com/in/dannypenasegovia/\">Perfil de LinkedIn</a>", "h1": "VITAX<span style=\"display:block;font-size:.5em;font-weight:600;margin-top:10px;letter-spacing:-.01em\">Programa Ejecutivo en Tributación Internacional para Venezuela</span>", "lead": "Un programa semipresencial de 12 créditos y 8 meses que forma a profesionales de nivel gerencial para estructurar, cumplir, defender e incidir en la tributación de la inversión transfronteriza en Venezuela, con la energía como eje. Sede propuesta: Facultad de Ciencias Económicas y Sociales (FaCES) de la UC, con coordinación académica del CIDTCT a cargo del Prof. Dr. Leonardo Villalba.", "f1": "créditos", "f2": "de contacto, + 400 h de trabajo independiente", "f3b": "8 meses", "f3": "semipresencial, primera cohorte en sept. 2027", "f4": "participantes por cohorte", "n1": "Malla curricular", "n2": "Por qué ahora", "n3": "Referentes", "n4": "Competencias", "n5": "Horas y créditos", "n6": "Pedagogía", "n7": "Administración", "n8": "Cronograma", "n9": "Fuentes", "n10": "Admisiones", "funP": "Metas de planificación propuestas, calculadas hacia atrás desde el tamaño de la cohorte. Mueva los controles para probar otras tasas de conversión; el embudo y el título se actualizan.", "fcE": "Cohorte objetivo", "fc1": "Interesados que postulan", "fc2": "Postulantes entrevistados", "fc3": "Entrevistados admitidos", "fc4": "Admitidos que se inscriben", "fReset": "Restablecer", "fNote": "Las tasas son supuestos de planificación, no referencias del mercado. Sustitúyalas por datos reales tras las primeras sesiones informativas.", "fRate": ["postulan", "son entrevistados", "son admitidos", "se inscriben"], "fStages": [["Interesados", "Solicitudes de información e inscripciones a sesiones informativas", "may.–jun. 2027"], ["Postulaciones", "Currículo, carta de motivación, título", "15 may.–15 jul. 2027"], ["Entrevistados", "Cumplen los requisitos: título, 5+ años de experiencia", "1–25 jul. 2027"], ["Admitidos", "Oferta del comité académico", "Hasta el 31 jul. 2027"], ["Inscritos", "Cupo pagado o patrocinado confirmado", "Hasta el 20 ago. 2027 · Hito 2: mínimo 25"]], "mapH": "Las competencias se construyen de izquierda a derecha y se integran en el proyecto final", "mapP": "Toque un módulo para ver su especificación, o una competencia para ver dónde se desarrolla. La malla avanza por nivel de competencia, como recomiendan los lineamientos de la UC.", "all": "Todos los módulos", "after": "después de", "integ": "Integración", "capLbl": "Proyecto final", "whyH": "La apertura energética de 2026 en Venezuela requiere profesionales tributarios que ningún programa local forma", "whyP": "La reforma parcial de la Ley Orgánica de Hidrocarburos, publicada en la Gaceta Oficial Extraordinaria N° 6.978 del 29 de enero de 2026, reabrió el sector petrolero al capital privado y extranjero. Creó un impuesto integrado de hidrocarburos de hasta 15% de los ingresos brutos mensuales, ajustable por proyecto, y derogó cinco tributos anteriores. Los inversionistas aún tienen dudas sobre cómo se aplicará el régimen en la práctica. VITAX cubre esa brecha entre las nuevas normas y la práctica.", "diagH": "Diagnóstico, según el método de la UC", "diag": ["<b>Práctica.</b> La inversión extranjera enfrenta el impuesto sobre la renta de fuente mundial, el ajuste por inflación, las normas de precios de transferencia, el impuesto a las grandes transacciones financieras, los tributos municipales y la red de tratados tributarios y de inversión de Venezuela.", "<b>Funciones tributarias.</b> Los equipos deben reconstruir personas, sistemas y su relación con el SENIAT tras años de contracción y emigración.", "<b>Mercado laboral.</b> Multinacionales y filiales, firmas de abogados y contadores, organismos públicos (SENIAT, ministerios, PDVSA y empresas mixtas) y la diáspora de profesionales tributarios venezolanos."], "benchH": "Ningún referente cubre el derecho venezolano; VITAX toma lo mejor de cada uno", "benchP": "El ITMP es el más cercano en formato y precio. VITAX mantiene su enfoque gerencial y suma la profundidad en inversiones de Miami y la visión de política tributaria de Harvard.", "benchHead": ["Programa", "Institución", "Formato y duración", "Costo", "Lo que adopta VITAX"], "compH": "Ocho competencias específicas, cada una demostrada con evidencias, la mayoría en nivel III", "compP": "Los egresados lideran la agenda tributaria internacional de una empresa, firma u organismo público. Seleccione una fila para resaltarla en la malla. Los niveles siguen la escala de la UC: II comprender y relacionar en contexto; III producir y asumir una postura crítica.", "compHead": ["Competencia", "Nivel"], "evid": "Evidencia:", "genH": "Competencias genéricas, evaluadas en todos los módulos", "genP": "Cada competencia se desagregará en elementos con indicadores de logro, niveles, saberes y evidencias, y será validada por empleadores, funcionarios del SENIAT y profesionales mediante análisis funcional.", "workH": "M4 y M6 tienen el mayor peso: la inversión en energía es la principal promesa del programa", "workP": "Unidad de crédito propuesta: 1 crédito = 48 horas (16 de contacto + 32 de trabajo independiente). Los lineamientos de la UC cuentan ambos tipos de horas pero no fijan una proporción, por lo que esto requiere aprobación de la Dirección de Postgrado.", "lgC": "Horas de contacto", "lgI": "Horas independientes", "total": "Total", "pedH": "Los participantes aprenden decidiendo y se evalúan por lo que saben hacer", "ped": ["<b>Método de casos</b> (Harvard): los participantes asumen el rol de quien decide.", "<b>Trío docente por módulo</b> (ITMP): un académico, un profesional del ejercicio y un funcionario tributario actual o anterior.", "<b>Docentes locales y extranjeros juntos</b> (Miami): incluidos expertos de la diáspora que enseñan a distancia.", "<b>Simulaciones:</b> fiscalizaciones simuladas, una audiencia ante tribunal tributario, una junta directiva, una negociación de tratado.", "<b>Aprendizaje entre pares</b> con casos anonimizados de los participantes, y <b>clases invertidas</b>."], "wH": "Pesos de la evaluación (propuestos)", "w1": "Módulos 60%", "w2": "Proyecto final 30%", "wP": "Módulos: productos y simulaciones indicados en cada módulo. Proyecto final: informe a la junta, modelo y defensa oral. 10%: autoevaluación, coevaluación y participación, pues los lineamientos señalan la autoevaluación como la vía principal para que el adulto valore su aprendizaje.", "passP": "Reglas de aprobación (propuestas): 80% de asistencia y una nota mínima de 15 sobre 20 en cada módulo, por confirmar con la Dirección de Postgrado.", "admH": "Una oferta ejecutiva autofinanciada, gobernada por un comité y dictada principalmente por profesionales del ejercicio", "admHead": ["Factor", "Propuesta"], "preP": "Las prelaciones respetan el límite de la UC de dos por unidad: M2 antes de M3 y M4; M4 y M6 antes del proyecto final.", "roadH": "La primera cohorte inicia en septiembre de 2027, tras dos hitos de aprobación", "roadP": "Construcción, administración y luego evaluación y seguimiento: la ruta de la UC para nuevas ofertas académicas.", "g1": "Hito 1: el panel de expertos valida las competencias antes de aprobar los programas", "g2": "Hito 2: la cohorte abre con 25 participantes pagos o patrocinados", "evH": "Evaluación en cada cohorte", "evP": "El ciclo de González (2007), adoptado por los lineamientos de la UC: recolectar y sistematizar la información, analizarla y emitir juicios y recomendaciones en un plan de mejora escrito.", "evHead": ["Indicador", "Cuándo", "Meta (propuesta)"], "srcH": "Fuentes", "srcP": "Las cifras marcadas como propuestas son supuestos de diseño por confirmar en el estudio de factibilidad. Los roles de la sede y los aliados son una propuesta, no un acuerdo.", "dl": ["Unidad de competencia", "Problema orientador", "Contenido central", "Evidencia de evaluación", "Desarrolla"]};
+T.es.funHead = (e,l)=>`Para una cohorte de ${e} participantes, VITAX necesita unos ${l} interesados`;
+T.es.totLine = (c,i)=>`${c} de contacto + ${i} independientes = ${c+i} horas`;
+T.es.hrsLine = (c,i,cr)=>`${c} horas de contacto + ${i} independientes · ${cr} crédito${cr==1?"":"s"}`;
+[["Diagnostica la posición tributaria venezolana de una operación transfronteriza según la ley interna y los tratados", "Producto: opinión tributaria escrita"], ["Diseña y documenta precios de transferencia para operaciones entre partes vinculadas", "Producto: extracto de estudio de PT; desempeño: defensa ante un auditor simulado"], ["Estructura inversiones y financiamientos de entrada y salida, comparando rendimientos después de impuestos", "Producto: memorando de estructuración con modelo"], ["Aplica el régimen fiscal de proyectos de hidrocarburos y gas a un caso de inversión", "Producto: modelo tributario del proyecto según la ley de 2026"], ["Gestiona tributos indirectos y aduaneros sobre flujos transfronterizos de bienes y servicios", "Conocimiento: prueba con caso"], ["Lidera una función tributaria: personas, calendario de cumplimiento, tecnología y control de riesgos", "Producto: plan de la función tributaria; desempeño: presentación ante un CFO simulado"], ["Previene y resuelve controversias tributarias, nacionales e internacionales", "Desempeño: simulación de fiscalización y audiencia"], ["Evalúa opciones de política tributaria y propone reformas acordes con el contexto y la capacidad de Venezuela", "Producto: memorando de política"]].forEach((v,k)=>COMPS[k].es=v);
+GENERIC.es = ["CG1 Aplicar conocimientos", "CG2 Resolver problemas", "CG3 Aprender a aprender", "CG4 Comunicarse (español, inglés técnico)", "CG5 Usar tecnologías de información", "CG6 Trabajar en equipo", "CG7 Actuar con ética"];
+STAGES.es = [["Etapa 1 · Fundamentos", "Nivel de competencia II"], ["Etapa 2 · Núcleo técnico", "Niveles de competencia II a III"], ["Etapa 3 · Liderazgo y política", "Nivel de competencia III"]];
+[["Sistema tributario venezolano en la economía global", "Sistema tributario venezolano", "Ubica una operación transfronteriza en la legislación tributaria venezolana", "¿Qué tributos encuentra un inversionista extranjero el primer día?", "Código Orgánico Tributario, ISLR de renta mundial, ajuste por inflación, IGTF, tributos municipales y estadales, SENIAT", "Prueba de conocimientos; mapa tributario de una operación modelo"], ["Principios y tratados de tributación internacional", "Tratados y principios", "Interpreta tratados para distribuir potestades tributarias", "¿Quién grava esta renta y cómo se elimina la doble imposición?", "Residencia y fuente, modelos OCDE y ONU, red de tratados de Venezuela, establecimiento permanente, BEPS y Pilar Dos en contexto", "Opinión sobre tratado en un caso"], ["Precios de transferencia", "Precios de transferencia", "Fija y documenta precios de operaciones entre partes vinculadas", "¿Es defendible este precio intragrupo?", "Normas venezolanas de PT, Directrices de la OCDE, métodos, comparables, intangibles, servicios, reestructuraciones, APA", "Extracto de estudio de PT y defensa en fiscalización simulada"], ["Tributación de la inversión y el financiamiento transfronterizos", "Inversión transfronteriza", "Estructura flujos de inversión y financiamiento", "¿Qué estructura da el mejor rendimiento defendible después de impuestos?", "Estructuras de entrada y salida, jurisdicciones holding, retenciones, subcapitalización, normas de jurisdicciones de baja imposición fiscal, híbridos, tratados de inversión, desinversión", "Memorando de estructuración con modelo después de impuestos"], ["Tributos indirectos y comercio internacional", "Tributos indirectos y comercio", "Gestiona IVA, aduanas y flujos comerciales", "¿Cómo se gravan importaciones, exportaciones y servicios transfronterizos?", "IVA en importaciones y exportación de servicios, valoración aduanera, regímenes especiales, zonas francas, impuesto municipal a las actividades económicas", "Prueba con caso"], ["Energía e industrias extractivas", "Energía y extractivas", "Aplica el régimen fiscal de hidrocarburos a un proyecto", "¿Cuál es la participación fiscal del Estado en este campo y cómo gestionarla?", "Reforma de 2026 de la Ley de Hidrocarburos, impuesto integrado de hidrocarburos, regalías, ley de gas, empresas mixtas, contratos, estabilidad fiscal, ring-fencing", "Modelo tributario del proyecto"], ["Patrimonio privado y movilidad", "Patrimonio privado y movilidad", "Asesora a personas y familias entre países", "¿Cómo planifica sus impuestos una familia venezolana que regresa o se va?", "Residencia fiscal, la diáspora, impuestos al patrimonio y a las sucesiones, fideicomisos y fundaciones, intercambio de información", "Carta de asesoría a una familia"], ["Liderazgo de la función tributaria", "Liderazgo tributario", "Diseña y dirige un departamento tributario", "¿Cómo reconstruyo un equipo tributario, sus sistemas y controles?", "Modelos de departamento tributario, personas y liderazgo, calendario de cumplimiento, facturación electrónica y automatización, riesgo y reporte tributario", "Plan de la función tributaria y presentación al CFO"], ["Fiscalizaciones, contencioso y relación con el contribuyente", "Fiscalizaciones y contencioso", "Previene y resuelve controversias", "¿Cómo atiendo una fiscalización del SENIAT y, si hace falta, litigo?", "Procedimiento de fiscalización, recursos administrativos y judiciales, procedimiento amistoso, arbitraje, cumplimiento cooperativo, reputación", "Simulación de fiscalización y audiencia"], ["Política tributaria comparada y reforma", "Política y reforma tributaria", "Evalúa y propone política tributaria", "¿Qué sistema tributario debe construir Venezuela para su recuperación?", "Tributación y desarrollo, globalización, relaciones fiscales intergubernamentales, economía política de la reforma, casos al estilo Harvard", "Memorando de política y debate"], ["Proyecto final: caso de negocio integrado", "Proyecto final · Caso de negocio integrado", "Integra todas las competencias específicas", "Asesorar a la junta de una empresa energética extranjera que entra a Venezuela, y al gobierno sobre su régimen", "Simulación real en equipos, guiada por un panel docente", "Informe a la junta, modelo y defensa oral ante un jurado mixto"]].forEach((v,k)=>MODS[k].es=v);
+[["120+ horas en 7 meses; semanas de apertura y graduación presenciales, clases virtuales entre ellas", "USD 3.500–5.000 (estimado)", "Calendario semipresencial, gestión de la función tributaria, 3+ docentes por módulo de la academia, firmas y administraciones tributarias, caso de negocio final in-house"], ["Unos 12 días en el campus (16–27 de agosto de 2027)", "USD 13.900 incl. alojamiento y la mayoría de las comidas", "Método de casos, política y economía política de la reforma, contexto y capacidad por encima de una única mejor práctica"], ["1 año a tiempo completo, o 2–3 años a tiempo parcial, presencial, remoto o mixto", "No indicado en la página", "Estructuración de inversiones hacia y desde América Latina, mención en personas de alto patrimonio, docentes locales y extranjeros enseñando juntos"]].forEach((v,k)=>BENCH[k].es=v);
+ADMIN.es = [["Institución y gobierno", "Comité académico: un director académico de la UC, un Coordinador Internacional (Danilo Edgardo Peña Segovia), un coordinador del CIDTCT (Prof. Dr. Leonardo Villalba), un miembro del sector privado y uno del sector público; reporta a la Dirección de Postgrado de la FaCES"], ["Docentes", "Unos 30 docentes: académicos de la UC y de otras instituciones venezolanas, socios de Big Four y de firmas de abogados, directores tributarios de empresas, ex funcionarios del SENIAT, expertos de la diáspora"], ["Participantes", "Título en derecho, contaduría, economía, administración o ingeniería; 5+ años de experiencia pertinente; currículo, carta de motivación y entrevista"], ["Tamaño de la cohorte", "25 a 35, para que la discusión de casos sea manejable"], ["Calendario", "Semana de apertura presencial (Valencia), 30 semanas de sesiones virtuales en vivo (dos sesiones nocturnas de 2 horas por semana, más un taller sabatino al mes), semana de cierre presencial con la defensa del proyecto final"], ["Idioma", "Español; lecturas centrales en inglés"], ["Plataforma", "Campus virtual de la UC o un LMS dedicado, sesiones grabadas, acceso a bibliotecas digitales (IBFD, OCDE)"], ["Costo (propuesto)", "USD 2.500 a 3.500, por debajo del estimado de USD 3.500 a 5.000 del ITMP; no incluye traslados"], ["Becas", "Cupos para funcionarios públicos y docentes de la UC, financiados por patrocinantes corporativos y firmas aliadas"], ["Vinculación con el entorno", "Alianzas con asociaciones profesionales, firmas y empresas energéticas para casos, conferencistas invitados y patrocinio del proyecto final"], ["Certificado", "Certificado ejecutivo de la UC con 12 créditos; los módulos también se ofrecen por separado como cursos cortos"]];
+ROAD.es = [["1 Construcción", "ene.–abr. 2027", ["Sensibilizar a los docentes de la UC", "Validar competencias con un panel de expertos", "Redactar los 11 programas"]], ["2 Lanzamiento", "may.–ago. 2027", ["Aprobación de Postgrado", "Reclutar docentes", "Admisiones y patrocinantes"]], ["3 Cohorte 1", "sept. 2027–abr. 2028", ["Semana de apertura en Valencia", "30 semanas de módulos", "Defensa del proyecto final"]], ["4 Evaluación", "may.–ago. 2028", ["Recolectar y analizar", "Rediseñar con los resultados", "Cohorte 2 en sept. 2028"]]];
+EVAL.es = [["Satisfacción de los participantes", "Al final de cada módulo", "4,3 de 5 o más"], ["Logro de competencias", "Cada módulo y proyecto final", "85% alcanza el nivel exigido"], ["Tasa de culminación", "Al final de la cohorte", "85% o más"], ["Impacto en egresados", "6 y 12 meses después", "La mitad reporta un uso concreto (nuevo cargo, estructura, fiscalización ganada)"], ["Opinión de empleadores", "12 meses después", "80% valora positivamente a los egresados"], ["Actualización de contenidos", "Cada año y tras toda reforma tributaria importante", "Todos los módulos revisados"]];
+
+const FDEF = {e:30, r1:25, r2:75, r3:75, r4:80};
+const F = Object.assign({}, FDEF);
+function funnel() {
+  const t = T[lang];
+  const adm = Math.ceil(F.e / (F.r4 / 100)), itv = Math.ceil(adm / (F.r3 / 100)), app = Math.ceil(itv / (F.r2 / 100)), lead = Math.ceil(app / (F.r1 / 100));
+  const counts = [lead, app, itv, adm, F.e], rates = [F.r1, F.r2, F.r3, F.r4];
+  $("#funH").textContent = t.funHead(F.e, num(Math.round(lead / 10) * 10));
+  $("#funnel").innerHTML = counts.map((c, k) => `<div class="frow${k === 4 ? " last" : ""}"><div class="lab"><b>${t.fStages[k][0]}</b><span>${t.fStages[k][1]}</span><span>${t.fStages[k][2]}</span></div><div class="fb"><i style="width:${Math.max(c / lead * 100, 6)}%"></i></div><b class="n">${num(c)}</b></div>` + (k < 4 ? `<div class="frate">↓ ${rates[k]}% ${t.fRate[k]}</div>` : "")).join("");
+  for (const k of ["e","r1","r2","r3","r4"]) { $("#f-" + k).value = F[k]; $("#o-" + k).textContent = k === "e" ? F.e : F[k] + "%"; }
+}
+document.addEventListener("input", e => {
+  const m = e.target.id && e.target.id.match(/^f-(e|r[1-4])$/);
+  if (m) { F[m[1]] = Number(e.target.value); funnel(); }
+});
+
+function render() {
+  const t = T[lang];
+  for (const m of MODS) {
+    const el = document.getElementById("mod-" + m.id);
+    el.classList.toggle("on", m.id === selMod);
+    el.classList.toggle("dim", !!selComp && !m.comps.includes(selComp));
+    el.classList.toggle("hit", !!selComp && m.comps.includes(selComp));
+    el.setAttribute("aria-pressed", m.id === selMod ? "true" : "false");
+  }
+  for (const b of document.querySelectorAll("#filters .chip")) b.setAttribute("aria-pressed", (b.dataset.c || null) === selComp ? "true" : "false");
+  for (const r of document.querySelectorAll("#matrix tbody tr")) r.classList.toggle("sel", r.dataset.c === selComp);
+  const m = MODS.find(x => x.id === selMod), d = m[lang];
+  const pct = h => (h / (m.c + m.i) * 100).toFixed(1);
+  const stageName = m.s < 3 ? STAGES[lang][m.s][0] : t.integ;
+  $("#panel").innerHTML = `<div class="note">${stageName}</div><h3>${m.id === "CAP" ? "" : m.id + " "}${d[0]}</h3>
+  <div class="meter" aria-hidden="true"><i style="width:${pct(m.c)}%"></i><i style="width:${pct(m.i)}%"></i></div>
+  <div class="note">${t.hrsLine(m.c, m.i, num(m.cr))}${m.pre ? " · " + t.after + " " + m.pre : ""}</div>
+  <dl><dt>${t.dl[0]}</dt><dd>${d[2]}</dd><dt>${t.dl[1]}</dt><dd>${d[3]}</dd><dt>${t.dl[2]}</dt><dd>${d[4]}</dd><dt>${t.dl[3]}</dt><dd>${d[5]}</dd>
+  <dt>${t.dl[4]}</dt><dd><div class="tags">${m.comps.map(c => `<span class="tag" title="${COMPS.find(x => x.id === c)[lang][0]}">${c}</span>`).join("")}<span class="tag">CG1–CG7</span></div></dd></dl>`;
+}
+
+document.addEventListener("click", e => {
+  if (e.target.id === "f-reset") { Object.assign(F, FDEF); funnel(); return; }
+  const lg = e.target.closest(".lg");
+  if (lg) { lang = lg.dataset.lang; try { localStorage.setItem("peti-lang", lang); } catch (err) {} build(); return; }
+  const mod = e.target.closest(".mod");
+  if (mod) { selMod = mod.dataset.id; render(); return; }
+  const chip = e.target.closest("#filters .chip");
+  if (chip) { selComp = chip.dataset.c || null; const first = selComp && MODS.find(m => m.comps.includes(selComp)); if (first) selMod = first.id; render(); return; }
+  const row = e.target.closest("#matrix tbody tr");
+  if (row) { selComp = selComp === row.dataset.c ? null : row.dataset.c; const first = selComp && MODS.find(m => m.comps.includes(selComp)); if (first) selMod = first.id; render(); document.getElementById("map").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); }
+});
+document.addEventListener("keydown", e => {
+  const row = e.target.closest && e.target.closest("#matrix tbody tr");
+  if (row && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); row.click(); }
+});
+build();
+}
+</script>
+</body>
+</html>
