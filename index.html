@@ -237,7 +237,7 @@ footer{font-size:14px;color:var(--mut)}
 </header>
 <nav class="scroll" aria-label="Sections">
   <div class="langs" role="group" aria-label="Language"><button class="lg" data-lang="es">ES</button><button class="lg" data-lang="en">EN</button><button class="lg" data-lang="pt">PT</button></div>
-  <a href="#map" data-t="n1"></a><a href="#why" data-t="n2"></a><a href="#context" data-t="ctxN"></a><a href="#benchmark" data-t="n3"></a><a href="#competencies" data-t="n4"></a><a href="#workload" data-t="n5"></a><a href="#pedagogy" data-t="n6"></a><a href="#admin" data-t="n7"></a><a href="#host" data-t="hostN"></a><a href="#agreement" data-t="agN"></a><a href="#sponsors" data-t="spN"></a><a href="#participants" data-t="ppN"></a><a href="#admissions" data-t="n10"></a><a href="#apply" data-t="apN"></a><a href="#roadmap" data-t="n8"></a><a href="#sources" data-t="n9"></a>
+  <a href="#map" data-t="n1"></a><a href="#why" data-t="n2"></a><a href="#context" data-t="ctxN"></a><a href="#benchmark" data-t="n3"></a><a href="#competencies" data-t="n4"></a><a href="#workload" data-t="n5"></a><a href="#pedagogy" data-t="n6"></a><a href="#admin" data-t="n7"></a><a href="#host" data-t="hostN"></a><a href="#agreement" data-t="agN"></a><a href="#sponsors" data-t="spN"></a><a href="#participants" data-t="ppN"></a><a href="#admissions" data-t="n10"></a><a href="#apply" data-t="apN"></a><a href="#roadmap" data-t="n8"></a><a href="#degree" data-t="dgN"></a><a href="#sources" data-t="n9"></a>
 </nav>
 
 <section class="band" id="map">
@@ -429,6 +429,16 @@ footer{font-size:14px;color:var(--mut)}
     <h3 style="margin:32px 0 6px" data-t="evH"></h3>
     <p data-t="evP"></p>
     <div class="scroll"><table class="stack" id="evt"></table></div>
+  </div>
+</section>
+
+<section class="band" id="degree">
+  <div class="wrap">
+    <h2 data-t="dgH"></h2>
+    <p data-t="dgP"></p>
+    <div class="coh" id="dgSteps" style="margin-top:14px"></div>
+    <p class="note" style="margin-top:12px" data-t="dgNote"></p>
+    <a class="mapbtn" id="dgLink" style="display:inline-flex;align-items:center;text-decoration:none" href="#"><span data-t="dgBtn"></span></a>
   </div>
 </section>
 
@@ -696,6 +706,7 @@ function build() {
   spons();
   sat();
   share();
+  degree();
   render();
 }
 
@@ -853,6 +864,14 @@ function sat() {
 for (const [k, v] of Object.entries({"es": {"share": "Compartir por WhatsApp", "shareMsg": "VITAX · Programa Ejecutivo en Tributación Internacional para Venezuela. Conoce la propuesta:"}, "en": {"share": "Share on WhatsApp", "shareMsg": "VITAX · Executive Program in International Taxation for Venezuela. See the proposal:"}, "pt": {"share": "Compartilhar no WhatsApp", "shareMsg": "VITAX · Programa Executivo em Tributação Internacional para a Venezuela. Conheça a proposta:"}})) Object.assign(T[k], v);
 const SHARE_URL = "https://abaxgrid.github.io/vitax/";
 function share() { document.getElementById("waShare").href = "https://wa.me/?text=" + encodeURIComponent(T[lang].shareMsg + " " + SHARE_URL); }
+
+for (const [k, v] of Object.entries({"es": {"dgN": "Maestría", "dgH": "Ruta de grado: de VITAX a la Maestría en Gerencia Tributaria", "dgP": "La Universidad de Carabobo trabaja en el rediseño de su Especialización en Gerencia Tributaria como Maestría (Magíster Scientiarum, 39 unidades crédito, cinco cuatrimestres). VITAX y la Maestría son complementarios: VITAX es la formación ejecutiva y práctica; la Maestría, el grado académico.", "dgSteps": [["1 · Cursar VITAX", "Ocho meses de formación ejecutiva con un proyecto final aplicado."], ["2 · Postular a la Maestría", "El proyecto final puede servir de base para el anteproyecto de investigación que exige el ingreso."], ["3 · Pedir reconocimiento", "Equivalencia de unidades afines, hasta el 50% de los créditos, según decida la Comisión Coordinadora."]], "dgNote": "Mayor afinidad propuesta: M8 con Tributación Municipal y Local, M10 con Derecho Procesal Tributario y Auditoría Tributaria, y M11 con Teoría y Política Fiscal. Es una propuesta de articulación, no un acuerdo con la universidad.", "dgBtn": "Ver la propuesta de Maestría"}, "en": {"dgN": "Master's", "dgH": "Degree pathway: from VITAX to the Master's in Tax Management", "dgP": "Universidad de Carabobo is redesigning its Specialization in Tax Management as a Master's degree (Magister Scientiarum, 39 credit units, five four-month terms). VITAX and the Master's complement each other: VITAX is the hands-on executive training, the Master's the academic degree.", "dgSteps": [["1 · Complete VITAX", "Eight months of executive training with an applied capstone."], ["2 · Apply to the Master's", "The capstone can become the research pre-proposal required for admission."], ["3 · Request recognition", "Equivalence for related units, up to 50% of credits, as the program committee decides."]], "dgNote": "Strongest proposed matches: M8 with Municipal and Local Taxation, M10 with Tax Procedure Law and Tax Audit, and M11 with Fiscal Theory and Policy. This is a proposed articulation, not an agreement with the university.", "dgBtn": "View the Master's proposal"}, "pt": {"dgN": "Mestrado", "dgH": "Rota de titulação: do VITAX ao Mestrado em Gestão Tributária", "dgP": "A Universidad de Carabobo está redesenhando sua Especialização em Gestão Tributária como Mestrado (Magister Scientiarum, 39 unidades de crédito, cinco quadrimestres). O VITAX e o Mestrado se complementam: o VITAX é a formação executiva e prática; o Mestrado, o grau acadêmico.", "dgSteps": [["1 · Cursar o VITAX", "Oito meses de formação executiva com um projeto final aplicado."], ["2 · Candidatar-se ao Mestrado", "O projeto final pode servir de base para o anteprojeto de pesquisa exigido no ingresso."], ["3 · Pedir reconhecimento", "Equivalência de unidades afins, até 50% dos créditos, conforme decidir a Comissão Coordenadora."]], "dgNote": "Maior afinidade proposta: M8 com Tributação Municipal e Local, M10 com Direito Processual Tributário e Auditoria Tributária, e M11 com Teoria e Política Fiscal. É uma proposta de articulação, não um acordo com a universidade.", "dgBtn": "Ver a proposta de Mestrado"}})) Object.assign(T[k], v);
+const MAESTRIA_URL = "";
+function degree() {
+  const t = T[lang];
+  $("#dgSteps").innerHTML = t.dgSteps.map(s => `<div><b>${s[0]}</b>${s[1]}</div>`).join("");
+  const l = document.getElementById("dgLink"); l.hidden = !MAESTRIA_URL; if (MAESTRIA_URL) l.href = MAESTRIA_URL;
+}
 
 const FDEF = {e:30, r1:25, r2:75, r3:75, r4:80};
 const F = Object.assign({}, FDEF);
